@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NITW SGPA &amp; CGPA Calculator</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--mut:#667085;--line:#e2e5ee;--pri:#2563eb;--pri-t:#fff;--ok:#16a34a;--bad:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#1a1f2b;--text:#e8ebf3;--mut:#9aa3b5;--line:#2c3446;--pri:#5b8def;--pri-t:#0b1020;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:1fr 62px 70px 82px 34px;gap:6px;margin-bottom:6px;align-items:center}
+.row.head{color:var(--mut);font-size:.75rem}
+input,select{width:100%;padding:9px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px;min-width:0}
+button{border:0;border-radius:8px;padding:9px 14px;font-size:.95rem;cursor:pointer;background:var(--pri);color:var(--pri-t);font-weight:600}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+button.x{padding:8px 0;background:transparent;color:var(--bad);border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.res{display:flex;gap:10px;flex-wrap:wrap}
+.pill{flex:1 1 120px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.pill b{display:block;font-size:1.5rem;color:var(--pri)}
+.pill span{font-size:.78rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+.wrap{overflow-x:auto}
+.note{font-size:.82rem;color:var(--mut);margin:8px 0 0}
+.warn{color:var(--bad)}
+code{background:var(--bg);padding:1px 5px;border-radius:5px}
+@media (max-width:480px){.row{grid-template-columns:1fr 54px 62px 74px 30px}}
+</style>
+</head>
+<body>
+<main>
+<h1>NITW SGPA &amp; CGPA Calculator</h1>
+<p class="sub">Based on NIT Warangal Academic Regulations (UG, effective 2024–25), clauses 8.1–8.7.</p>
+
+<div id="sems"></div>
+<div class="actions" style="margin-bottom:14px">
+  <button id="addSem">+ Add semester</button>
+  <button class="ghost" id="reset">Reset all</button>
+</div>
+
+<div class="card">
+  <h2>Overall result</h2>
+  <div class="res">
+    <div class="pill"><b id="cgpa">–</b><span>CGPA</span></div>
+    <div class="pill"><b id="pct">–</b><span>Percentage</span></div>
+    <div class="pill"><b id="tc">0</b><span>Total credits</span></div>
+  </div>
+  <p class="note" id="cls"></p>
+</div>
+
+<div class="card">
+  <h2>Grade hints</h2>
+  <div class="wrap"><table>
+    <tr><th>Marks</th><th>Grade</th><th>Points</th></tr>
+    <tr><td>90 – 100</td><td>S</td><td>10</td></tr>
+    <tr><td>80 – 89</td><td>A</td><td>9</td></tr>
+    <tr><td>70 – 79</td><td>B</td><td>8</td></tr>
+    <tr><td>60 – 69</td><td>C</td><td>7</td></tr>
+    <tr><td>50 – 59</td><td>D</td><td>6</td></tr>
+    <tr><td>40 – 49</td><td>P</td><td>5</td></tr>
+    <tr><td>0 – 39</td><td>U</td><td>3 (tentative, until cleared)</td></tr>
+    <tr><td colspan="3"><b>R, W, X</b> count as 0 points. <b>I</b> (incomplete) is ignored until converted.</td></tr>
+  </table></div>
+  <p class="note">The faculty may lower the S cut-off by up to 5 marks, so 85–89 can sometimes be S. Always trust your official grade sheet for the letter grade.</p>
+</div>
+
+<div class="card">
+  <h2>Formulas</h2>
+  <p style="margin:0 0 6px"><b>SGPA</b> = Σ(Credit × Grade point) ÷ Σ(Credits)</p>
+  <p style="margin:0 0 6px"><b>CGPA</b> = Σ(SGPA × Semester credits) ÷ Σ(Semester credits)</p>
+  <p style="margin:0 0 6px"><b>Percentage</b> = (CGPA − 0.5) × 10</p>
+  <p class="note">Both SGPA and CGPA are rounded to 2 decimal places. Non-credit courses (like EAA) are not counted. M.Tech students: your PG regulations may differ slightly, so verify against them.</p>
+</div>
+</main>
+
+<script>
+var POINTS={S:10,A:9,B:8,C:7,D:6,P:5,U:3,R:0,W:0,X:0,I:null};
+var KEY="nitw_gpa_v1";
+var sems=[];
+
+function load(){try{var s=localStorage.getItem(KEY);if(s){sems=JSON.parse(s)}}catch(e){}
+  if(!Array.isArray(sems)||!sems.length){sems=[{subs:[blank(),blank(),blank()]}]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sems))}catch(e){}}
+function blank(){return{name:"",cr:"",marks:"",g:""}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function gradeFromMarks(m){if(m===""||isNaN(m))return"";m=+m;if(m<0||m>100)return"";
+  return m>=90?"S":m>=80?"A":m>=70?"B":m>=60?"C":m>=50?"D":m>=40?"P":"U"}
+
+function render(){
+  var h="";
+  sems.forEach(function(s,si){
+    h+='<div class="card"><h2><span>Semester '+(si+1)+'</span><span><b id="sg'+si+'" style="color:var(--pri)">SGPA –</b></span></h2>';
+    h+='<div class="row head"><span>Subject</span><span>Credits</span><span>Marks</span><span>Grade</span><span></span></div>';
+    s.subs.forEach(function(r,ri){
+      h+='<div class="row">'
+      +'<input placeholder="Subject" value="'+esc(r.name)+'" data-s="'+si+'" data-r="'+ri+'" data-f="name">'
+      +'<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="3" value="'+esc(r.cr)+'" data-s="'+si+'" data-r="'+ri+'" data-f="cr">'
+      +'<input type="number" inputmode="numeric" min="0" max="100" placeholder="0-100" value="'+esc(r.marks)+'" data-s="'+si+'" data-r="'+ri+'" data-f="marks">'
+      +'<select data-s="'+si+'" data-r="'+ri+'" data-f="g"><option value="">–</option>'
+      +Object.keys(POINTS).map(function(g){return'<option'+(r.g===g?' selected':'')+'>'+g+'</option>'}).join("")
+      +'</select><button class="x" title="Remove subject" data-del="'+si+','+ri+'">×</button></div>';
+    });
+    h+='<div class="actions"><button data-add="'+si+'">+ Add subject</button>'
+      +(sems.length>1?'<button class="ghost" data-delsem="'+si+'">Remove semester</button>':'')+'</div>';
+    h+='<p class="note" id="sn'+si+'"></p></div>';
+  });
+  document.getElementById("sems").innerHTML=h;
+  calc();
+}
+
+function calc(){
+  var totGP=0,totC=0,flags=[];
+  sems.forEach(function(s,si){
+    var gp=0,c=0,ign=0;
+    s.subs.forEach(function(r){
+      var cr=parseFloat(r.cr),p=POINTS[r.g];
+      if(r.g==="I"&&cr>0){ign++;return}
+      if(!(cr>0)||p===undefined||r.g==="")return;
+      gp+=cr*p;c+=cr;
+      if(r.g==="U"||r.g==="R"||r.g==="X")flags.push(r.g);
+    });
+    var el=document.getElementById("sg"+si),nt=document.getElementById("sn"+si);
+    if(el)el.textContent="SGPA "+(c?(gp/c).toFixed(2):"–");
+    if(nt)nt.innerHTML=c?("Credits counted: "+c+" · Grade points: "+gp.toFixed(1)+(ign?' · <span class="warn">'+ign+" incomplete (I) ignored</span>":"")):"";
+    totGP+=gp;totC+=c;
+  });
+  var cg=totC?totGP/totC:null;
+  document.getElementById("cgpa").textContent=cg===null?"–":cg.toFixed(2);
+  document.getElementById("pct").textContent=cg===null?"–":Math.max(0,(cg-0.5)*10).toFixed(2)+"%";
+  document.getElementById("tc").textContent=totC;
+  var cl="";
+  if(cg!==null){
+    var clean=flags.length===0;
+    cl=cg>=8?(clean?"First Division with Distinction (CGPA ≥ 8.00, no R/X/U).":"First Division (distinction needs no R/X/U grades)."):
+       cg>=6.5?"First Division (CGPA 6.50–7.99).":cg>=5?"Second Division (CGPA 5.00–6.49).":
+       '<span class="warn">CGPA is below 5.00, the minimum needed for the degree.</span>';
+  }
+  document.getElementById("cls").innerHTML=cl;
+  save();
+}
+
+document.addEventListener("input",function(e){
+  var t=e.target,f=t.dataset.f;if(!f)return;
+  var r=sems[+t.dataset.s].subs[+t.dataset.r];
+  r[f]=t.value;
+  if(f==="marks"){
+    var g=gradeFromMarks(t.value);
+    if(g){r.g=g;t.closest(".row").querySelector("select").value=g}
+  }
+  calc();
+});
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.add!==undefined){sems[+t.dataset.add].subs.push(blank());render()}
+  else if(t.dataset.del!==undefined){var a=t.dataset.del.split(",");sems[+a[0]].subs.splice(+a[1],1);
+    if(!sems[+a[0]].subs.length)sems[+a[0]].subs.push(blank());render()}
+  else if(t.dataset.delsem!==undefined){sems.splice(+t.dataset.delsem,1);render()}
+});
+document.getElementById("addSem").onclick=function(){sems.push({subs:[blank(),blank(),blank()]});render()};
+document.getElementById("reset").onclick=function(){if(confirm("Clear all semesters?")){sems=[{subs:[blank(),blank(),blank()]}];render()}};
+
+load();render();
+</script>
+</body>
+</html>
